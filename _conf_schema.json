@@ -1,0 +1,200 @@
+{
+  "enabled": {
+    "type": "bool",
+    "description": "启用睡眠收件箱",
+    "hint": "总开关，关闭后插件不拦截任何消息，也不执行醒来推送",
+    "default": true
+  },
+  "private_chat_only": {
+    "type": "bool",
+    "description": "仅对私聊生效",
+    "hint": "推荐开启，避免在群聊中误拦截消息",
+    "default": true
+  },
+  "whitelist_origins": {
+    "type": "list",
+    "description": "生效会话白名单（可选）",
+    "hint": "填入 unified_msg_origin；留空表示对所有符合条件的会话生效（可用 /sleep status 查看当前会话 ID）",
+    "items": { "type": "string" },
+    "default": []
+  },
+  "timezone": {
+    "type": "string",
+    "description": "时区",
+    "hint": "标准 IANA 时区名，如 Asia/Shanghai；确保 Docker 容器未配 TZ 时也能按北京时间作息",
+    "default": "Asia/Shanghai"
+  },
+  "schedule_settings": {
+    "type": "object",
+    "description": "固定睡眠与随机自然醒设置",
+    "hint": "支持跨午夜时段；起床窗口内每天随机抽一个时间点主动回复睡着期间的未读消息",
+    "items": {
+      "sleep_time_ranges": {
+        "type": "list",
+        "description": "固定睡眠时间段",
+        "hint": "格式 HH:MM-HH:MM，支持跨天，如 01:00-08:00",
+        "items": { "type": "string" },
+        "default": ["01:00-08:00"]
+      },
+      "wakeup_random_delay_min": {
+        "type": "int",
+        "description": "随机赖床最小延迟（分钟）",
+        "hint": "在睡眠结束时间之后至少延迟多少分钟再主动翻手机回未读",
+        "default": 0
+      },
+      "wakeup_random_delay_max": {
+        "type": "int",
+        "description": "随机赖床最大延迟（分钟）",
+        "hint": "如设 30，睡眠到 08:00 结束，则每天在 08:00~08:30 随机选一分钟醒来",
+        "default": 30
+      }
+    }
+  },
+  "soft_sleep_settings": {
+    "type": "object",
+    "description": "晚安软入睡设置（可配置）",
+    "hint": "超过最早时间且检测到晚安词，等本轮回复结束并安静指定分钟后提前入睡；期间若继续聊天会自动取消计时",
+    "items": {
+      "soft_sleep_enabled": {
+        "type": "bool",
+        "description": "启用晚安软入睡",
+        "default": true
+      },
+      "soft_sleep_earliest_time": {
+        "type": "string",
+        "description": "最早允许触发时间",
+        "hint": "格式 HH:MM，防止白天开玩笑说晚安误入睡，默认 23:00",
+        "default": "23:00"
+      },
+      "soft_sleep_keywords": {
+        "type": "list",
+        "description": "晚安触发关键词",
+        "hint": "消息中包含任一关键词即启动延迟入睡计时",
+        "items": { "type": "string" },
+        "default": ["晚安", "睡了", "睡觉了", "去睡了", "好梦", "先睡啦"]
+      },
+      "soft_sleep_delay_minutes": {
+        "type": "int",
+        "description": "延迟入睡时长（分钟）",
+        "hint": "发完晚安后等待多少分钟才进入静默睡眠态（期间若再发非晚安消息会自动取消计时）",
+        "default": 3
+      },
+      "soft_sleep_default_wakeup_time": {
+        "type": "string",
+        "description": "未配固定时段时的默认醒来时间",
+        "hint": "仅当未配置固定睡眠时间段时生效，默认 08:00",
+        "default": "08:00"
+      }
+    }
+  },
+  "wake_settings": {
+    "type": "object",
+    "description": "睡眠期唤醒词设置",
+    "hint": "睡眠期间默认完全静默，仅明确发送唤醒词才进入临时清醒",
+    "items": {
+      "wake_commands": {
+        "type": "list",
+        "description": "唤醒词列表",
+        "hint": "精确匹配（忽略前后空格及常见斜杠前缀），如 醒醒、起床了（也可自行加上机器人昵称）",
+        "items": { "type": "string" },
+        "default": ["醒醒", "起床了"]
+      },
+      "temp_wake_duration_minutes": {
+        "type": "int",
+        "description": "临时清醒时长（分钟）",
+        "hint": "被唤醒后清醒多久，期间继续发消息会自动顺延",
+        "default": 5
+      },
+      "temp_wake_groggy_hint": {
+        "type": "text",
+        "description": "被唤醒时的轻微迷糊上下文提示",
+        "hint": "仅在被唤醒词叫醒的那一轮注入上下文，留空则不注入",
+        "default": "你原本已经睡着了，刚刚才被手机消息震醒，还有点迷糊困倦（保持你原本的性格口吻，自然简短回应即可，不要播报系统规则）。"
+      }
+    }
+  },
+  "inbox_settings": {
+    "type": "object",
+    "description": "收件箱与醒来回复设置",
+    "hint": "控制消息缓存上限、过期时间、醒来总结风格与短气泡分段发送",
+    "items": {
+      "max_cached_messages": {
+        "type": "int",
+        "description": "单会话最大缓存条数",
+        "hint": "超出后保留最新的 N 条消息",
+        "default": 20
+      },
+      "message_ttl_hours": {
+        "type": "int",
+        "description": "消息缓存有效期（小时）",
+        "hint": "超过该时长未处理的旧消息会自动丢弃",
+        "default": 12
+      },
+      "wakeup_process_mode": {
+        "type": "string",
+        "description": "醒来消化模式",
+        "hint": "auto（1~3条逐件回，4条以上挑重点汇总）/ summary（统一汇总）/ latest（只重点回最近几条）",
+        "options": ["auto", "summary", "latest"],
+        "default": "auto"
+      },
+      "history_context_turns": {
+        "type": "int",
+        "description": "主动回复参考的近期历史轮数",
+        "hint": "调 LLM 生成醒来回复时附带最近多少条历史消息，保持连贯且省 token",
+        "default": 12
+      },
+      "bubble_split_enabled": {
+        "type": "bool",
+        "description": "主动回复按换行分气泡发送",
+        "hint": "私聊陪伴推荐开启，模拟真人短句连续发送效果",
+        "default": true
+      },
+      "bubble_max_count": {
+        "type": "int",
+        "description": "单次主动回复最多拆几条气泡",
+        "default": 4
+      },
+      "bubble_delay_min_sec": {
+        "type": "float",
+        "description": "气泡间最小延迟（秒）",
+        "default": 1.5
+      },
+      "bubble_delay_max_sec": {
+        "type": "float",
+        "description": "气泡间最大延迟（秒）",
+        "default": 3.0
+      },
+      "wakeup_prompt_template": {
+        "type": "text",
+        "description": "醒来主动回复提示词模板",
+        "hint": "支持占位符 {current_time}、{message_count}、{mode_hint}、{messages_block}",
+        "default": "现在是 {current_time}，你刚睡醒拿起手机，才看到对方在你睡着期间发来的 {message_count} 条未读消息：\n{messages_block}\n\n要求：\n1. 完全保持你原本的人设性格和日常聊天口吻自然回复，像真人刚醒翻手机看到消息一样。\n2. {mode_hint}\n3. 如果对方在凌晨较晚时间发消息，可以顺嘴自然关心或轻吐槽一句熬夜；绝不要生硬复述时间戳列表，不写动作旁白。\n4. 用简短口语回复，适合分成 2~4 行短气泡（用换行分隔）。"
+      },
+      "lazy_inject_template": {
+        "type": "text",
+        "description": "提前开口兜底注入提示词模板（通道 B）",
+        "hint": "当你醒来还没发主动消息、对方先开口时，通过 extra_user_content_parts 注入本轮上下文。支持 {message_count}、{messages_block}",
+        "default": "【系统补充上下文】你睡着期间没看手机，醒来看到对方期间发来的 {message_count} 条未读消息：\n{messages_block}\n请把这些未读消息和对方刚才发的新消息自然衔接在一起回应，不要生硬播报系统提示。"
+      }
+    }
+  },
+  "proactive_cooperation": {
+    "type": "object",
+    "description": "空箱早安与主动消息协同设置",
+    "hint": "默认睡着期间无未读消息时保持安静（适合搭配主动消息类插件避免重复打招呼；若未安装此类插件且希望每次醒来定时问候，可开启下方开关）",
+    "items": {
+      "empty_wakeup_greeting_enabled": {
+        "type": "bool",
+        "description": "睡着期间无未读时也发送随机早安",
+        "hint": "默认关闭；若未安装其他主动消息插件且希望每天醒来主动打招呼，可开启此项",
+        "default": false
+      },
+      "empty_wakeup_greeting_prompt": {
+        "type": "text",
+        "description": "空箱早安提示词",
+        "hint": "仅开启 empty_wakeup_greeting_enabled 时生效，支持 {current_time}",
+        "default": "现在是 {current_time}，你刚睡醒拿起手机，请用自己原本的自然聊天口吻简短跟对方打个早安招呼（1~2 句短口语，不写动作旁白）。"
+      }
+    }
+  }
+}

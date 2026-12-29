@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Build & packaging outputs
+dist/
+build/
+*.zip
+
+# Secrets & local overrides
+.env
+.env.*
+*.local.json
+AGENTS.md
+docs/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

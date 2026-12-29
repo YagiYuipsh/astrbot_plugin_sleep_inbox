@@ -1,0 +1,17 @@
+name: astrbot_plugin_sleep_inbox
+display_name: 睡眠收件箱
+short_desc: 私聊陪伴睡眠静默收件与随机自然醒主动回复插件
+desc: 专为私聊陪伴设计的轻量睡眠插件：睡眠期静默收件持久化、可配置晚安软入睡、唤醒词临时清醒，支持随机赖床主动回复并写回会话历史，以及提前开口无感注入兜底。
+version: v0.1.0
+author: YagiYuipsh
+repo: https://github.com/YagiYuipsh/astrbot_plugin_sleep_inbox
+social_link: https://github.com/YagiYuipsh
+category: ai_context
+astrbot_version: ">=4.5.7,<5"
+# 本插件仅依赖 AstrBot 通用消息与事件接口，省略 support_platforms 表示支持全平台适配器
+tags:
+  - 睡眠
+  - 陪伴
+  - 私聊
+  - 主动消息
+  - 拟人
